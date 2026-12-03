@@ -1336,3 +1336,21 @@ buttons match the group and look flat in dark mode.
 
 Action: Sync `@evu/kb-ui` `buttonVariants` and `.evukb-file-input-label` when
 pulling theme updates; grep for `bg-muted/20` on panels that host outline buttons.
+
+---
+
+## 2026-12-03: Recency Ranking Tests Must Control The Clock
+
+Area: CI, ranking tests
+
+Context: The advanced recency-ranking test used fixed 2026 timestamps while
+`rankHybridDefaultV1` read the current wall clock. As those fixtures aged, their
+recency multipliers decayed until the expected ranking reversed.
+
+Learning: Any ranking assertion involving time decay must inject or fake a fixed
+clock. Fixed document dates alone do not make a test deterministic when
+production code still calls `Date.now()`.
+
+Action: Keep the flaky ranking assertion skipped until the ranking API or
+test harness can supply a deterministic clock; continue testing the recency
+multiplier directly with an explicit `nowMs`.
