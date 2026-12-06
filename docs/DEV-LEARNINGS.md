@@ -1336,3 +1336,23 @@ buttons match the group and look flat in dark mode.
 
 Action: Sync `@evu/kb-ui` `buttonVariants` and `.evukb-file-input-label` when
 pulling theme updates; grep for `bg-muted/20` on panels that host outline buttons.
+
+---
+
+## 2026-12-06: Generated API Docs And Clock-Dependent Ranking Tests
+
+Area: CI, tests, generated documentation
+
+Context: CI drifted after the OpenAPI schema gained git-writeback settings without
+regenerating `docs/api/index.html`. A recency-ranking test also used fixed 2026 dates
+against the real clock, so its ranking assertion eventually expired.
+
+Learning:
+- Run both `pnpm exec tsx scripts/verify-openapi-sdk.ts` and
+  `pnpm exec tsx scripts/verify-api-docs.ts` after changing OpenAPI schemas; committing
+  the JSON and generated SDK types alone does not refresh the standalone reference.
+- Tests that exercise time-decay ranking must control `Date.now()` with fake timers.
+  Fixed fixture timestamps are not deterministic when production code reads the wall clock.
+
+Action: Regenerate and commit `docs/api/index.html` with schema changes, and pin the
+clock in ranking tests that compare recency-decayed scores.
