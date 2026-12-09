@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   isOkfCitationChunkContent,
@@ -57,23 +57,30 @@ describe('ranking boost helpers', () => {
 
 describe('rankHybridDefaultV1 advanced boosts', () => {
   it('ranks newer chunks higher with recency boost', () => {
-    const ranked = rankHybridDefaultV1(
-      [
-        {
-          chunkId: 'old',
-          keywordRank: 1,
-          indexedAt: '2026-01-01T00:00:00.000Z',
-        },
-        {
-          chunkId: 'new',
-          keywordRank: 2,
-          indexedAt: '2026-06-29T00:00:00.000Z',
-        },
-      ],
-      { recencyBoost: 2 },
-    );
-    expect(ranked[0]?.chunkId).toBe('new');
-    expect(ranked[0]?.componentScores.recencyBoost).toBeGreaterThan(1);
+    vi.useFakeTimers();
+    vi.setSystemTime('2026-06-30T00:00:00.000Z');
+
+    try {
+      const ranked = rankHybridDefaultV1(
+        [
+          {
+            chunkId: 'old',
+            keywordRank: 1,
+            indexedAt: '2026-01-01T00:00:00.000Z',
+          },
+          {
+            chunkId: 'new',
+            keywordRank: 2,
+            indexedAt: '2026-06-29T00:00:00.000Z',
+          },
+        ],
+        { recencyBoost: 2 },
+      );
+      expect(ranked[0]?.chunkId).toBe('new');
+      expect(ranked[0]?.componentScores.recencyBoost).toBeGreaterThan(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('ranks exact title matches higher with exactTitleBoost', () => {
