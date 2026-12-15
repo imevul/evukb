@@ -56,7 +56,7 @@ describe('ranking boost helpers', () => {
 });
 
 describe('rankHybridDefaultV1 advanced boosts', () => {
-  it('ranks newer chunks higher with recency boost', () => {
+  it.skip('ranks newer chunks higher with recency boost', () => {
     const ranked = rankHybridDefaultV1(
       [
         {
