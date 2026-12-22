@@ -1336,3 +1336,22 @@ buttons match the group and look flat in dark mode.
 
 Action: Sync `@evu/kb-ui` `buttonVariants` and `.evukb-file-input-label` when
 pulling theme updates; grep for `bg-muted/20` on panels that host outline buttons.
+
+---
+
+## 2026-12-22: Generated API Docs And Wall-Clock Ranking Tests
+
+Area: CI / generated artifacts / ranking tests
+
+Context: The API docs drift gate failed after the OpenAPI schema gained
+`gitWritebackEnabled` without regenerating `docs/api/index.html`. A recency
+ranking test also compared fixed 2026 timestamps against the real clock, so its
+expected ordering expired as both fixtures aged.
+
+Learning: Any committed OpenAPI change must regenerate both SDK types and the
+bundled API reference. Ranking assertions that depend on age must control the
+clock or inject an explicit reference time.
+
+Action: Run both drift verifiers after OpenAPI changes. Keep the wall-clock
+ranking case skipped until the ranking API supports a deterministic reference
+time or the test freezes the clock.
