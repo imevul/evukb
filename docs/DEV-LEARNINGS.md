@@ -1336,3 +1336,21 @@ buttons match the group and look flat in dark mode.
 
 Action: Sync `@evu/kb-ui` `buttonVariants` and `.evukb-file-input-label` when
 pulling theme updates; grep for `bg-muted/20` on panels that host outline buttons.
+
+---
+
+## 2026-12-25: Keep CI Tests Independent Of Wall Clock And DNS
+
+Area: CI, tests, generated API reference
+
+Context: CI drifted after OpenAPI changes were committed without refreshing
+`docs/api/index.html`. Local verification also exposed a recency-ranking test
+whose fixed 2026 dates eventually aged out and citation tests whose mocked HTTP
+requests still depended on live DNS resolution.
+
+Learning: Freeze the clock for time-sensitive ranking assertions and mock DNS
+alongside `fetch` for citation probe tests. OpenAPI changes require all three
+committed artifacts: the JSON spec, generated SDK types, and API reference HTML.
+
+Action: Run both `scripts/verify-openapi-sdk.ts` and `scripts/verify-api-docs.ts`
+after changing OpenAPI routes or schemas.
